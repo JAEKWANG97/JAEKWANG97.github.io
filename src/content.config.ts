@@ -54,6 +54,7 @@ const postCollection = defineCollection({
     updateDate: z.date().optional(),
     draft: z.boolean().optional(),
     mermaid: z.boolean().optional(),
+    tableOfContents: z.boolean().optional(),
 
     title: z.string(),
     excerpt: z.string().optional(),

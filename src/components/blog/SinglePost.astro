@@ -16,6 +16,9 @@ export interface Props {
 }
 
 const { post, url } = Astro.props;
+const outline = post.outline ?? [];
+const showOutline = outline.length > 0;
+const headerWidth = showOutline ? 'max-w-3xl lg:max-w-6xl lg:pe-[18.5rem]' : 'max-w-3xl';
 ---
 
 <section class="py-8 sm:py-10 mx-auto">
@@ -25,7 +28,12 @@ const { post, url } = Astro.props;
         ? 'intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade'
         : 'intersect-once intersect-quarter motion-safe:md:opacity-0 motion-safe:md:intersect:animate-fade'}
     >
-      <div class="flex justify-between flex-col sm:flex-row max-w-3xl mx-auto mt-0 mb-2 px-4 sm:px-6 sm:items-center">
+      <div
+        class:list={[
+          'flex justify-between flex-col sm:flex-row mx-auto mt-0 mb-2 px-4 sm:px-6 sm:items-center',
+          headerWidth,
+        ]}
+      >
         <p>
           <Icon name="tabler:clock" class="w-4 h-4 inline-block -mt-0.5 dark:text-gray-400" />
           <time datetime={String(post.publishDate)} class="inline-block">{getFormattedDate(post.publishDate)}</time>
@@ -60,12 +68,19 @@ const { post, url } = Astro.props;
       </div>
 
       <h1
-        class="px-4 sm:px-6 max-w-3xl mx-auto text-3xl md:text-4xl font-bold leading-tighter tracking-tighter font-heading"
+        class:list={[
+          'px-4 sm:px-6 mx-auto text-3xl md:text-4xl font-bold leading-tighter tracking-tighter font-heading',
+          headerWidth,
+        ]}
       >
         {post.title}
       </h1>
       <p
-        class="max-w-3xl mx-auto mt-4 mb-8 px-4 sm:px-6 text-lg md:text-xl text-muted dark:text-slate-400 text-justify"
+        class:list={[
+          'mx-auto mt-4 mb-8 px-4 sm:px-6 text-lg md:text-xl text-muted dark:text-slate-400',
+          headerWidth,
+          showOutline ? 'text-pretty' : 'text-justify',
+        ]}
       >
         {post.excerpt}
       </p>
@@ -85,20 +100,58 @@ const { post, url } = Astro.props;
             decoding="async"
           />
         ) : (
-          <div class="max-w-3xl mx-auto px-4 sm:px-6">
+          <div class:list={['mx-auto px-4 sm:px-6', headerWidth]}>
             <div class="border-t dark:border-slate-700" />
           </div>
         )
       }
     </header>
     <div
-      class="mx-auto px-6 sm:px-6 max-w-3xl prose dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg mt-8 prose-headings:scroll-mt-[80px] prose-li:my-0"
+      class:list={[
+        showOutline && 'mx-auto mt-8 max-w-3xl px-6 lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_14rem] lg:gap-12',
+      ]}
     >
-      <slot />
+      <div
+        class:list={[
+          'prose dark:prose-invert dark:prose-headings:text-slate-300 prose-headings:font-heading prose-headings:leading-tighter prose-headings:tracking-tighter prose-headings:font-bold prose-a:text-primary dark:prose-a:text-blue-400 prose-img:rounded-md prose-img:shadow-lg prose-headings:scroll-mt-[80px] prose-li:my-0',
+          showOutline ? 'article-prose min-w-0 max-w-none' : 'mx-auto px-6 sm:px-6 max-w-3xl mt-8',
+        ]}
+      >
+        <slot />
+      </div>
+      {
+        showOutline && (
+          <nav
+            aria-label="이 글의 목차"
+            class="hidden lg:block lg:sticky lg:top-24 lg:self-start border-s border-slate-200 ps-5 dark:border-slate-700"
+          >
+            <p class="mb-3 text-sm font-semibold">목차</p>
+            <ul class="space-y-2 text-sm leading-relaxed text-muted dark:text-slate-400">
+              {outline.map(({ slug, text }) => (
+                <li>
+                  <a href={`#${slug}`} class="block rounded px-1 py-1 hover:text-primary focus-visible:outline-2">
+                    {text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
     </div>
-    <div class="mx-auto px-6 sm:px-6 max-w-3xl mt-8 flex justify-between flex-col sm:flex-row">
+    <div class:list={['mx-auto px-6 sm:px-6 mt-8 flex justify-between flex-col sm:flex-row', headerWidth]}>
       <PostTags tags={post.tags} class="mr-5 rtl:mr-0 rtl:ml-5" />
       <SocialShare url={url} text={post.title} class="mt-5 sm:mt-1 align-middle text-gray-500 dark:text-slate-600" />
     </div>
   </article>
 </section>
+
+<style>
+  .article-prose :global(p),
+  .article-prose :global(li) {
+    max-inline-size: 70ch;
+    line-height: 1.8;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+</style>

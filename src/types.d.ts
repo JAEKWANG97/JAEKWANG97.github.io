@@ -25,6 +25,7 @@ export interface Post {
 
   draft?: boolean;
   mermaid?: boolean;
+  outline?: { slug: string; text: string }[];
 
   /** Rendered Astro component factory for the post body. */
   Content?: AstroComponentFactory;
